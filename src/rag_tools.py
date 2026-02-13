@@ -120,7 +120,6 @@ def search_handler(params: Dict[str, Any], rag_service: RAGService) -> Dict[str,
                         "text": "インデックスにドキュメントが存在しません。CLIコマンド `python -m src.cli index` を使用してドキュメントをインデックス化してください。",
                     }
                 ],
-                "isError": True,
             }
 
         # 検索を実行（前後のチャンクも取得、ドキュメント全体も取得）

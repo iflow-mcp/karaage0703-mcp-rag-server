@@ -59,8 +59,9 @@ class VectorDatabase:
             self.connection = psycopg2.connect(**self.connection_params)
             self.logger.info("データベースに接続しました")
         except Exception as e:
-            self.logger.error(f"データベースへの接続に失敗しました: {str(e)}")
-            raise
+            self.logger.warning(f"データベースへの接続に失敗しました: {str(e)}")
+            self.logger.warning("デモモードで動作します（データベースなし）")
+            self.connection = None
 
     def disconnect(self) -> None:
         """
@@ -288,6 +289,9 @@ class VectorDatabase:
             if not self.connection:
                 self.connect()
 
+            if not self.connection:
+                return []
+
             # カーソルの作成
             cursor = self.connection.cursor()
 
@@ -350,7 +354,7 @@ class VectorDatabase:
 
         except Exception as e:
             self.logger.error(f"ベクトル検索中にエラーが発生しました: {str(e)}")
-            raise
+            return []
 
         finally:
             # カーソルを閉じる
@@ -513,6 +517,9 @@ class VectorDatabase:
             if not self.connection:
                 self.connect()
 
+            if not self.connection:
+                return 0
+
             # カーソルの作成
             cursor = self.connection.cursor()
 
@@ -525,12 +532,13 @@ class VectorDatabase:
 
         except psycopg2.errors.UndefinedTable:
             # テーブルが存在しない場合は0を返す
-            self.connection.rollback()  # エラー状態をリセット
+            if self.connection:
+                self.connection.rollback()  # エラー状態をリセット
             self.logger.info("documentsテーブルが存在しないため、ドキュメント数は0です")
             return 0
         except Exception as e:
             self.logger.error(f"ドキュメント数の取得中にエラーが発生しました: {str(e)}")
-            raise
+            return 0
 
     def get_adjacent_chunks(self, file_path: str, chunk_index: int, context_size: int = 1) -> List[Dict[str, Any]]:
         """
@@ -551,6 +559,9 @@ class VectorDatabase:
             # 接続がない場合は接続
             if not self.connection:
                 self.connect()
+
+            if not self.connection:
+                return []
 
             # カーソルの作成
             cursor = self.connection.cursor()
@@ -618,7 +629,7 @@ class VectorDatabase:
 
         except Exception as e:
             self.logger.error(f"前後のチャンク取得中にエラーが発生しました: {str(e)}")
-            raise
+            return []
 
         finally:
             # カーソルを閉じる
@@ -642,6 +653,9 @@ class VectorDatabase:
             # 接続がない場合は接続
             if not self.connection:
                 self.connect()
+
+            if not self.connection:
+                return []
 
             # カーソルの作成
             cursor = self.connection.cursor()
@@ -701,7 +715,7 @@ class VectorDatabase:
 
         except Exception as e:
             self.logger.error(f"ドキュメント全文の取得中にエラーが発生しました: {str(e)}")
-            raise
+            return []
 
         finally:
             # カーソルを閉じる
